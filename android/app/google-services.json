@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "293005411001",
+    "project_id": "frencobulary",
+    "storage_bucket": "frencobulary.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:293005411001:android:a98380d688c975da339168",
+        "android_client_info": {
+          "package_name": "com.alvi.frencobulary"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAd5cb-66Jbocjne4nCC9jkJk2NItJCCoE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:293005411001:android:d6068d54f2708ad6339168",
+        "android_client_info": {
+          "package_name": "com.example.frencobulary"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAd5cb-66Jbocjne4nCC9jkJk2NItJCCoE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
