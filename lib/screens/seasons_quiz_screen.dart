@@ -1,39 +1,17 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
 
-class AlphabetScreen extends StatefulWidget {
+class SeasonsQuizScreen extends StatefulWidget {
   @override
-  _AlphabetScreenState createState() => _AlphabetScreenState();
+  _SeasonsQuizScreenState createState() => _SeasonsQuizScreenState();
 }
 
-class _AlphabetScreenState extends State<AlphabetScreen> {
-  final Map<String, String> alphabets = {
-    "A": "a",
-    "B": "bé",
-    "C": "cé",
-    "D": "dé",
-    "E": "e",
-    "F": "effe",
-    "G": "gé",
-    "H": "ache",
-    "I": "i",
-    "J": "ji",
-    "K": "ka",
-    "L": "elle",
-    "M": "emme",
-    "N": "enne",
-    "O": "o",
-    "P": "pé",
-    "Q": "ku",
-    "R": "erre",
-    "S": "esse",
-    "T": "té",
-    "U": "u",
-    "V": "vé",
-    "W": "double vé",
-    "X": "ix",
-    "Y": "i grec",
-    "Z": "zède"
+class _SeasonsQuizScreenState extends State<SeasonsQuizScreen> {
+  final Map<String, String> seasons = {
+    "Spring": "printemps",
+    "Summer": "été",
+    "Autumn": "automne",
+    "Winter": "hiver",
   };
 
   late List<MapEntry<String, String>> questions;
@@ -47,7 +25,7 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
   @override
   void initState() {
     super.initState();
-    questions = alphabets.entries.toList()..shuffle(Random());
+    questions = seasons.entries.toList()..shuffle(Random());
   }
 
   void checkAnswer() {
@@ -64,7 +42,7 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
               ),
             ],
           ),
-          backgroundColor: Color(0xFFEF4135),
+          backgroundColor: Color(0xFFEF4135), // French flag red
           behavior: SnackBarBehavior.floating,
           margin: EdgeInsets.all(12),
           duration: Duration(seconds: 2),
@@ -84,13 +62,13 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
           content: Text("Really want to quit?"),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(context), // continue
               child: Text("Continue"),
             ),
             TextButton(
               onPressed: () {
-                Navigator.pop(context);
-                Navigator.pop(context);
+                Navigator.pop(context); // close dialog
+                Navigator.pop(context); // go back to submenu
               },
               child: Text("Quit"),
             ),
@@ -145,8 +123,8 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.pop(context);
-                Navigator.pop(context);
+                Navigator.pop(context); // close dialog
+                Navigator.pop(context); // go back to submenu
               },
               child: Text("OK"),
             ),
@@ -160,13 +138,13 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      appBar: AppBar(title: Text("French Alphabets Quiz")),
+      appBar: AppBar(title: Text("French Seasons Quiz")),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
             Text(
-              "Q${currentIndex + 1}: What is the French pronunciation for '${questions[currentIndex].key}'?",
+              "Q${currentIndex + 1}: What is the French word for '${questions[currentIndex].key}'?",
               style: TextStyle(fontSize: 18),
             ),
             SizedBox(height: 20),
@@ -204,8 +182,8 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
                               TextButton(
                                 child: Text("Quit"),
                                 onPressed: () {
-                                  Navigator.pop(context);
-                                  Navigator.pop(context);
+                                  Navigator.pop(context); // close dialog
+                                  Navigator.pop(context); // exit quiz screen
                                 },
                               ),
                             ],
@@ -215,7 +193,7 @@ class _AlphabetScreenState extends State<AlphabetScreen> {
                     },
                     child: Text("Quit"),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFFEF4135),
+                      backgroundColor: Color(0xFFEF4135), // French flag red
                     ),
                   ),
                 ),

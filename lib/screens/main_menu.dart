@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'weekdays_screen.dart';
+import 'numbers_quiz_screen.dart';
 import 'months_screen.dart';
-import 'alphabet_screen.dart';
-import 'numbers_menu.dart';
-import 'custom_vocab.dart'; // to be used later use for to be used button
+import 'colors_quiz_screen.dart';
+import 'number_quiz_menu.dart';
 import '../widgets/flag_appbar.dart'; // import the custom AppBar
-/* import 'screens/weekdays_quiz_page.dart';*/
+import 'weekdays_screen.dart';
+import 'seasons_quiz_screen.dart';
+
 
 
 
@@ -37,8 +38,6 @@ class MainMenuScreen extends StatelessWidget {
 
               // Buttons
 
-
-
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: flagBlue,
@@ -52,7 +51,6 @@ class MainMenuScreen extends StatelessWidget {
                     style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
               ),
               SizedBox(height: 12),
-
 
 
               ElevatedButton(
@@ -76,9 +74,9 @@ class MainMenuScreen extends StatelessWidget {
                 ),
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => CustomVocabScreen()),
+                  MaterialPageRoute(builder: (_) => ColorsQuizScreen()),
                 ),
-                child: Text('to be used', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
+                child: Text('Colours (Les couleurs)', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
               ),
               SizedBox(height: 12),
 
@@ -89,9 +87,9 @@ class MainMenuScreen extends StatelessWidget {
                 ),
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => NumbersMenu()),
+                  MaterialPageRoute(builder: (_) => NumberQuizMenuScreen()),
                 ),
-                child: Text('Numbers', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
+                child: Text('Numbers (Les nombres)', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
               ),
               SizedBox(height: 12),
 
@@ -102,9 +100,9 @@ class MainMenuScreen extends StatelessWidget {
                 ),
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => CustomVocabScreen()),
+                  MaterialPageRoute(builder: (_) => SeasonsQuizScreen()),
                 ),
-                child: Text('to be used', // to be used later
+                child: Text('Seasons (Les saisons)', // to be used later
                     style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
               ),
             ],
