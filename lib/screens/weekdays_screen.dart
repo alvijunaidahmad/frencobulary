@@ -32,6 +32,28 @@ class _WeekdaysScreenState extends State<WeekdaysScreen> {
   }
 
   void checkAnswer() {
+    if (answerController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(Icons.warning, color: Colors.white),
+              SizedBox(width: 8),
+              Text(
+                "Input should not be empty!",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          backgroundColor: Color(0xFFEF4135), // French flag red
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.all(12),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
     String userAnswer = answerController.text.trim().toLowerCase();
     String correctAnswer = questions[currentIndex].value;
 
@@ -63,18 +85,20 @@ class _WeekdaysScreenState extends State<WeekdaysScreen> {
       setState(() {
         feedback = "✅ Correct!";
         score++;
-        showNextButton = true; // wait for Next
+        showNextButton = true;
       });
     } else {
       attempts++;
       if (attempts < 3) {
         setState(() {
           feedback = "❌ Incorrect. Try again (${3 - attempts} attempts left).";
+          answerController.clear();
         });
       } else {
         setState(() {
           feedback = "❌ Incorrect.\nCorrect answer: $correctAnswer";
-          showNextButton = true; // wait for Next
+          showNextButton = true;
+          answerController.clear();
         });
       }
     }
@@ -84,7 +108,7 @@ class _WeekdaysScreenState extends State<WeekdaysScreen> {
     attempts = 0;
     showNextButton = false;
     feedback = "";
-    answerController.clear(); // clear only when moving to next question
+    answerController.clear();
     if (currentIndex < questions.length - 1) {
       setState(() {
         currentIndex++;
@@ -95,9 +119,10 @@ class _WeekdaysScreenState extends State<WeekdaysScreen> {
         builder: (_) => AlertDialog(
           title: Text("Quiz Complete"),
           content: Text(
-              score == questions.length
-                  ? "🎉 Congratulations! You got all answers correct!"
-                  : "Your score: $score/${questions.length}"),
+            score == questions.length
+                ? "🎉 Congratulations! You got all answers correct!"
+                : "Your score: $score/${questions.length}",
+          ),
           actions: [
             TextButton(
               onPressed: () {
@@ -136,7 +161,7 @@ class _WeekdaysScreenState extends State<WeekdaysScreen> {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: showNextButton ? null : checkAnswer, // disable when Next is showing
+                    onPressed: showNextButton ? null : checkAnswer,
                     child: Text("Submit"),
                   ),
                 ),
@@ -144,10 +169,35 @@ class _WeekdaysScreenState extends State<WeekdaysScreen> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.pop(context); // quit directly
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AlertDialog(
+                            title: Text("Confirm Quit"),
+                            content: Text("Do you really want to quit?"),
+                            actions: [
+                              TextButton(
+                                child: Text("Cancel"),
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                },
+                              ),
+                              TextButton(
+                                child: Text("Quit"),
+                                onPressed: () {
+                                  Navigator.pop(context); // close dialog
+                                  Navigator.pop(context); // exit quiz screen
+                                },
+                              ),
+                            ],
+                          );
+                        },
+                      );
                     },
                     child: Text("Quit"),
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color(0xFFEF4135), // French flag red
+                    ),
                   ),
                 ),
               ],
@@ -168,16 +218,6 @@ class _WeekdaysScreenState extends State<WeekdaysScreen> {
                       child: Text("Next"),
                     ),
                   ),
-                  /* SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context); // quit directly
-                      },
-                      child: Text("Quit"),
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                    ),
-                  ),*/
                 ],
               ),
             ],
@@ -187,4 +227,3 @@ class _WeekdaysScreenState extends State<WeekdaysScreen> {
     );
   }
 }
-

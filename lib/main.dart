@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'screens/main_menu.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'screens/vocabulary_menu.dart';
 
 
 void main() async {
@@ -23,7 +24,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         // 🔵⚪🔴 Global AppBar theme
         appBarTheme: AppBarTheme(
-          backgroundColor: Colors.white, // white background
+          backgroundColor: Color(0xFFFFFFFF), // Flag White
           titleTextStyle: TextStyle(
             color: Color(0xFF0055A4), // flag blue text
             fontSize: 20,
@@ -205,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen>
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0055A4), // Blue
+                      color: Color(0xFF0055A4), // flag blue text
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -221,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen>
                     style: TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFEF4135), // Red
+                      color: Color(0xFFEF4135), // French flag red
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -242,7 +243,7 @@ class _HomeScreenState extends State<HomeScreen>
             Expanded(
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF0055A4), // Blue
+                  backgroundColor: Color(0xFF0055A4), // flag blue text
                 ),
                 onPressed: () {
                   Navigator.push(
@@ -253,9 +254,9 @@ class _HomeScreenState extends State<HomeScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.quiz, color: Colors.white),
+                    Icon(Icons.quiz, color: Color(0xFFFFFFFF)), // Flag White
                     SizedBox(width: 8),
-                    Text('Quiz', style: TextStyle(color: Colors.white)),
+                    Text('Quiz', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
                   ],
                 ),
               ),
@@ -266,12 +267,12 @@ class _HomeScreenState extends State<HomeScreen>
             Expanded(
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFFFFFFFF), // White
+                  backgroundColor: Color(0xFFFFFFFF), // Flag White
                 ),
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => VocabularyPage()),
+                    MaterialPageRoute(builder: (context) => VocabularyMenuScreen()),
                   );
                 },
                 child: Text(
@@ -287,7 +288,7 @@ class _HomeScreenState extends State<HomeScreen>
             Expanded(
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFFEF4135), // Red
+                  backgroundColor: Color(0xFFEF4135), // French flag red
                 ),
                 onPressed: () {
                   Navigator.push(
@@ -298,9 +299,9 @@ class _HomeScreenState extends State<HomeScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.settings, color: Colors.white),
+                    Icon(Icons.settings, color: Color(0xFFFFFFFF)), // Flag White
                     SizedBox(width: 8),
-                    Text('Settings', style: TextStyle(color: Colors.white)),
+                    Text('Settings', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
                   ],
                 ),
               ),

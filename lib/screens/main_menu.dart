@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'weekdays_screen.dart';
 import 'months_screen.dart';
-import 'alphabet_menu.dart';
+import 'alphabet_screen.dart';
 import 'numbers_menu.dart';
-import 'custom_vocab.dart';
+import 'custom_vocab.dart'; // to be used later use for to be used button
 import '../widgets/flag_appbar.dart'; // import the custom AppBar
 /* import 'screens/weekdays_quiz_page.dart';*/
 
 
 
 class MainMenuScreen extends StatelessWidget {
-  final Color flagBlue = const Color(0xFF0055A4);
+  final Color flagBlue = const Color(0xFF0055A4); // flag blue text
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +49,7 @@ class MainMenuScreen extends StatelessWidget {
                   MaterialPageRoute(builder: (_) => WeekdaysScreen()),
                 ),
                 child: Text('Weekdays (Les jours de la semaine)',
-                    style: TextStyle(color: Colors.white)),
+                    style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
               ),
               SizedBox(height: 12),
 
@@ -65,33 +65,7 @@ class MainMenuScreen extends StatelessWidget {
                   MaterialPageRoute(builder: (_) => MonthsScreen()),
                 ),
                 child: Text("Months (Les mois de l'année)",
-                    style: TextStyle(color: Colors.white)),
-              ),
-              SizedBox(height: 12),
-
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: flagBlue,
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                ),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => AlphabetMenu()),
-                ),
-                child: Text('Alphabet', style: TextStyle(color: Colors.white)),
-              ),
-              SizedBox(height: 12),
-
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: flagBlue,
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                ),
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => NumbersMenu()),
-                ),
-                child: Text('Numbers', style: TextStyle(color: Colors.white)),
+                    style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
               ),
               SizedBox(height: 12),
 
@@ -104,8 +78,34 @@ class MainMenuScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(builder: (_) => CustomVocabScreen()),
                 ),
-                child: Text('Add Your Own Vocabulary',
-                    style: TextStyle(color: Colors.white)),
+                child: Text('to be used', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
+              ),
+              SizedBox(height: 12),
+
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: flagBlue,
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                ),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => NumbersMenu()),
+                ),
+                child: Text('Numbers', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
+              ),
+              SizedBox(height: 12),
+
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: flagBlue,
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                ),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => CustomVocabScreen()),
+                ),
+                child: Text('to be used', // to be used later
+                    style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
               ),
             ],
           ),
