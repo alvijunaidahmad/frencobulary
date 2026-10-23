@@ -4,6 +4,7 @@ import 'screens/main_menu.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'screens/vocabulary_menu.dart';
+import 'screens/game_menu.dart';
 
 
 void main() async {
@@ -293,15 +294,15 @@ class _HomeScreenState extends State<HomeScreen>
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => SettingsPage()),
+                    MaterialPageRoute(builder: (context) => GameMenuScreen()),
                   );
                 },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.settings, color: Color(0xFFFFFFFF)), // Flag White
+                    Icon(Icons.sports_esports, color: Color(0xFFFFFFFF)), // Flag White
                     SizedBox(width: 8),
-                    Text('Settings', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
+                    Text('Games', style: TextStyle(color: Color(0xFFFFFFFF))), // Flag White
                   ],
                 ),
               ),
