@@ -15,20 +15,35 @@ class _WordMatchGameState extends State<WordMatchGame> {
   final Color flagBlue = const Color(0xFF0055A4);
   final Color flagRed = const Color(0xFFEF4135);
 
-  final Map<String, String> words = {
+  final Map<String, String> allWords = { // set the all words instead words
     "Red": "rouge",
     "Blue": "bleu",
     "Green": "vert",
     "Yellow": "jaune",
     "Black": "noir",
+    "White": "blanc",
+    "Orange": "orange",
+    "Purple": "violet",
+    "Brown": "marron",
+    "Pink": "rose",
   };
+
+  Map<String, String> words = {};
 
   String? selectedEnglish;
   String? selectedFrench;
 
+  int currentRound = 1;
+  int currentStartIndex = 0;
+
+  final int wordsPerRound = 5;
+
   int score = 0;
+  int totalScore =0;
   int xp = 0;
   bool gameFinished = false;
+  bool roundFinished = false;
+
 
   late List<String> englishWords;
   late List<String> frenchWords;
@@ -43,10 +58,33 @@ class _WordMatchGameState extends State<WordMatchGame> {
     _confettiController =
         ConfettiController(duration: const Duration(seconds: 3));
 
+    // englishWords = words.keys.toList();
+    // frenchWords = words.values.toList();
+    //
+    // frenchWords.shuffle(Random());
+
+    loadRound();
+  }
+
+  void loadRound() {
+    final entries = allWords.entries.toList();
+
+    final endIndex =
+    min(currentStartIndex + wordsPerRound, entries.length);
+
+    words = Map.fromEntries(
+      entries.sublist(currentStartIndex, endIndex),
+    );
+
     englishWords = words.keys.toList();
     frenchWords = words.values.toList();
 
     frenchWords.shuffle(Random());
+
+    score = 0;
+
+    matchedEnglish.clear();
+    matchedFrench.clear();
   }
 
   void checkMatch() {
@@ -57,6 +95,7 @@ class _WordMatchGameState extends State<WordMatchGame> {
         matchedEnglish.add(selectedEnglish!);
         matchedFrench.add(selectedFrench!);
         score++;
+        totalScore++;
         xp += 10;
 
         selectedEnglish = null;
@@ -70,30 +109,63 @@ class _WordMatchGameState extends State<WordMatchGame> {
           duration: const Duration(milliseconds: 700),
         ),
       );
-
       if (score == words.length) {
         Future.delayed(const Duration(milliseconds: 800), () {
-          _confettiController.play();
-          showDialog(
-            context: context,
-            builder: (_) => AlertDialog(
-              title: const Text("🏆 Excellent!"),
-              content:
-              Text("You matched all ${words.length} pairs correctly."),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
 
-                    setState(() {
-                      gameFinished = true;
-                    });
-                  },
-                  child: const Text("OK"),
+          _confettiController.play();
+
+          if (currentStartIndex + wordsPerRound >= allWords.length) {
+
+            showDialog(
+              context: context,
+              builder: (_) => AlertDialog(
+                title: const Text("🏆 Congratulations!", style: TextStyle(fontSize: 18),),
+                content: Text(
+                  "🎨 Colours Challenge\nComplete!\n\n"
+                      "📊 Final Score: ${allWords.length}/${allWords.length}\n"
+                      "⭐ Total XP: $xp\n"
+                      "🎯 Rounds Completed: $currentRound",
                 ),
-              ],
-            ),
-          );
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+
+                      setState(() {
+                        gameFinished = true;
+                      });
+                    },
+                    child: const Text("OK"),
+                  ),
+                ],
+              ),
+            );
+
+          } else {
+
+            showDialog(
+              context: context,
+              builder: (_) => AlertDialog(
+                title: const Text("🎉 Round Complete", style:TextStyle(fontSize: 18),),
+                content: Text(
+                  "Round $currentRound\ncompleted successfully!", textAlign: TextAlign.center,
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+
+                      setState(() {
+                        roundFinished = true;
+                      });
+                    },
+                    child: const Text("OK"),
+                  ),
+                ],
+              ),
+            );
+
+          }
         });
       }
     } else {
@@ -115,7 +187,12 @@ class _WordMatchGameState extends State<WordMatchGame> {
   void restartGame() {
     setState(() {
       score = 0;
+      totalScore = 0;
       xp = 0;
+
+      currentRound = 1;
+      currentStartIndex = 0;
+
 
       selectedEnglish = null;
       selectedFrench = null;
@@ -124,6 +201,8 @@ class _WordMatchGameState extends State<WordMatchGame> {
       matchedFrench.clear();
 
       frenchWords.shuffle(Random());
+
+      loadRound();
 
       gameFinished = false;
     });
@@ -198,10 +277,38 @@ class _WordMatchGameState extends State<WordMatchGame> {
 
             const SizedBox(height: 10),
 
+            if (!gameFinished)
             Text(
-              "Score: $score/${words.length}   ⭐ XP: $xp",
+              "🎨 Colours Challenge",
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: flagBlue,
+              ),
+            ),
+
+            if (!gameFinished)
+              Text(
+                "📊 Round: $score/${words.length}",
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+            Text(
+              "🎯 Total: $totalScore/${allWords.length}   ⭐ XP: $xp",
               style: const TextStyle(
                 fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            if (!gameFinished)
+            Text(
+              "🎯 Round $currentRound",
+              style: const TextStyle(
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -217,7 +324,7 @@ class _WordMatchGameState extends State<WordMatchGame> {
             ),
 
             const SizedBox(height: 20),
-
+            if (!gameFinished)
             Expanded(
               child: Row(
                 children: [
@@ -263,6 +370,37 @@ class _WordMatchGameState extends State<WordMatchGame> {
                 ],
               ),
             ),
+
+            if (roundFinished) ...[
+              const SizedBox(height: 12),
+
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: flagBlue,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 50),
+                ),
+                onPressed: () {
+                  setState(() {
+                    currentStartIndex += wordsPerRound;
+
+                    if (currentStartIndex >= allWords.length) {
+                      roundFinished = false;
+                      gameFinished = true;
+                    } else {
+                      currentRound++;
+                      roundFinished = false;
+                      loadRound();
+                    }
+                  });
+                },
+
+                child: Text("Round $currentRound Complete - Next Round"),
+              ),
+
+              const SizedBox(height: 10),
+            ],
+
             if (gameFinished) ...[
               const SizedBox(height: 12),
 
@@ -273,7 +411,7 @@ class _WordMatchGameState extends State<WordMatchGame> {
                   minimumSize: const Size(double.infinity, 50),
                 ),
                 onPressed: restartGame,
-                child: const Text("Play Again"),
+                child: const Text("🔄 Play Again"),
               ),
 
               const SizedBox(height: 10),
@@ -287,10 +425,10 @@ class _WordMatchGameState extends State<WordMatchGame> {
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                child: const Text("Quit"),
+                child: const Text("🚪 Quit"),
               ),
 
-              const SizedBox(height: 1),
+              const SizedBox(height: 10),
             ],
           ],
         ),
