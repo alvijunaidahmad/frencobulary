@@ -1,8 +1,9 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
-late ConfettiController _confettiController;
 
+late ConfettiController _confettiController;
 
 class WordMatchGame extends StatefulWidget {
   const WordMatchGame({super.key});
@@ -15,7 +16,8 @@ class _WordMatchGameState extends State<WordMatchGame> {
   final Color flagBlue = const Color(0xFF0055A4);
   final Color flagRed = const Color(0xFFEF4135);
 
-  final Map<String, String> allWords = { // set the all words instead words
+  final Map<String, String> allWords = {
+    // set the all words instead words
     "Red": "rouge",
     "Blue": "bleu",
     "Green": "vert",
@@ -39,24 +41,30 @@ class _WordMatchGameState extends State<WordMatchGame> {
   final int wordsPerRound = 5;
 
   int score = 0;
-  int totalScore =0;
+  int totalScore = 0;
   int xp = 0;
+  int correctMatches = 0;
+  int wrongMatches = 0;
+  int roundWrongMatches = 0;
   bool gameFinished = false;
   bool roundFinished = false;
-
 
   late List<String> englishWords;
   late List<String> frenchWords;
 
   final Set<String> matchedEnglish = {};
   final Set<String> matchedFrench = {};
+  final Set<String> eliminatedEnglish = {};
+  final Set<String> eliminatedFrench = {};
+  final Set<String> recentlyMatched = {};
 
   @override
   void initState() {
     super.initState();
 
-    _confettiController =
-        ConfettiController(duration: const Duration(seconds: 3));
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
 
     // englishWords = words.keys.toList();
     // frenchWords = words.values.toList();
@@ -69,12 +77,9 @@ class _WordMatchGameState extends State<WordMatchGame> {
   void loadRound() {
     final entries = allWords.entries.toList();
 
-    final endIndex =
-    min(currentStartIndex + wordsPerRound, entries.length);
+    final endIndex = min(currentStartIndex + wordsPerRound, entries.length);
 
-    words = Map.fromEntries(
-      entries.sublist(currentStartIndex, endIndex),
-    );
+    words = Map.fromEntries(entries.sublist(currentStartIndex, endIndex));
 
     englishWords = words.keys.toList();
     frenchWords = words.values.toList();
@@ -82,9 +87,13 @@ class _WordMatchGameState extends State<WordMatchGame> {
     frenchWords.shuffle(Random());
 
     score = 0;
+    roundWrongMatches = 0;
 
     matchedEnglish.clear();
     matchedFrench.clear();
+
+    eliminatedEnglish.clear();
+    eliminatedFrench.clear();
   }
 
   void checkMatch() {
@@ -94,8 +103,13 @@ class _WordMatchGameState extends State<WordMatchGame> {
       setState(() {
         matchedEnglish.add(selectedEnglish!);
         matchedFrench.add(selectedFrench!);
+
+        recentlyMatched.add(selectedEnglish!);
+        recentlyMatched.add(selectedFrench!);
+
         score++;
         totalScore++;
+        correctMatches++;
         xp += 10;
 
         selectedEnglish = null;
@@ -103,83 +117,113 @@ class _WordMatchGameState extends State<WordMatchGame> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("✅ Correct Match!"),
+        const SnackBar(
+          content: Text("✅ Correct Match!"),
           backgroundColor: Color(0xFF0055A4),
-          duration: const Duration(milliseconds: 700),
+          duration: Duration(milliseconds: 700),
         ),
       );
-      if (score == words.length) {
-        Future.delayed(const Duration(milliseconds: 800), () {
 
-          _confettiController.play();
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (!mounted) return;
 
-          if (currentStartIndex + wordsPerRound >= allWords.length) {
-
-            showDialog(
-              context: context,
-              builder: (_) => AlertDialog(
-                title: const Text("🏆 Congratulations!", style: TextStyle(fontSize: 18),),
-                content: Text(
-                  "🎨 Colours Challenge\nComplete!\n\n"
-                      "📊 Final Score: ${allWords.length}/${allWords.length}\n"
-                      "⭐ Total XP: $xp\n"
-                      "🎯 Rounds Completed: $currentRound",
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-
-                      setState(() {
-                        gameFinished = true;
-                      });
-                    },
-                    child: const Text("OK"),
-                  ),
-                ],
-              ),
-            );
-
-          } else {
-
-            showDialog(
-              context: context,
-              builder: (_) => AlertDialog(
-                title: const Text("🎉 Round Complete", style:TextStyle(fontSize: 18),),
-                content: Text(
-                  "Round $currentRound\ncompleted successfully!", textAlign: TextAlign.center,
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-
-                      setState(() {
-                        roundFinished = true;
-                      });
-                    },
-                    child: const Text("OK"),
-                  ),
-                ],
-              ),
-            );
-
-          }
+        setState(() {
+          recentlyMatched.removeWhere(
+            (e) => matchedEnglish.contains(e) || matchedFrench.contains(e),
+          );
         });
-      }
+
+        checkRoundCompletion();
+      });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("❎ Wrong Match"),
+        const SnackBar(
+          content: Text("❎ Wrong Match"),
           backgroundColor: Color(0xFFEF4135),
-          duration: const Duration(milliseconds: 800),
+          duration: Duration(milliseconds: 800),
         ),
       );
 
       setState(() {
+        wrongMatches++;
+        roundWrongMatches++;
+
+        eliminatedEnglish.add(selectedEnglish!);
+
+        eliminatedFrench.add(words[selectedEnglish!]!);
+
         selectedEnglish = null;
         selectedFrench = null;
+      });
+
+      checkRoundCompletion();
+    }
+  }
+
+  double get accuracy {
+    int totalAttempts = correctMatches + wrongMatches;
+
+    if (totalAttempts == 0) return 100;
+
+    return (correctMatches / totalAttempts) * 100;
+  }
+
+  void checkRoundCompletion() {
+    if (score + roundWrongMatches == words.length) {
+      Future.delayed(const Duration(milliseconds: 800), () {
+        _confettiController.play();
+
+        if (currentStartIndex + wordsPerRound >= allWords.length) {
+          showDialog(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: const Text("🏆 Congratulations!"),
+              content: Text(
+                "🎨 Colours Challenge Complete!\n\n"
+                "📊 Final Score: $totalScore/${allWords.length}\n"
+                "⭐ Total XP: $xp\n"
+                "✅ Correct Matches: $correctMatches\n"
+                "❎ Wrong Matches: $wrongMatches\n"
+                "🎯 Accuracy: ${accuracy.toStringAsFixed(0)}%",
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+
+                    setState(() {
+                      gameFinished = true;
+                    });
+                  },
+                  child: const Text("OK"),
+                ),
+              ],
+            ),
+          );
+        } else {
+          showDialog(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: const Text("🎉 Round Complete"),
+              content: Text(
+                "Round $currentRound\ncompleted successfully!",
+                textAlign: TextAlign.center,
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+
+                    setState(() {
+                      roundFinished = true;
+                    });
+                  },
+                  child: const Text("OK"),
+                ),
+              ],
+            ),
+          );
+        }
       });
     }
   }
@@ -189,16 +233,20 @@ class _WordMatchGameState extends State<WordMatchGame> {
       score = 0;
       totalScore = 0;
       xp = 0;
+      correctMatches = 0;
+      wrongMatches = 0;
 
       currentRound = 1;
       currentStartIndex = 0;
-
 
       selectedEnglish = null;
       selectedFrench = null;
 
       matchedEnglish.clear();
       matchedFrench.clear();
+
+      eliminatedEnglish.clear();
+      eliminatedFrench.clear();
 
       frenchWords.shuffle(Random());
 
@@ -214,41 +262,54 @@ class _WordMatchGameState extends State<WordMatchGame> {
     super.dispose();
   }
 
-
   Widget buildButton(
-      String text,
-      bool selected,
-      bool matched,
-      VoidCallback onTap,
-      ) {
+    String text,
+    bool selected,
+    bool matched,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
-      onTap: matched ? null : onTap,
-      child: AnimatedContainer(
+      onTap:
+          (matched ||
+              eliminatedEnglish.contains(text) ||
+              eliminatedFrench.contains(text))
+          ? null
+          : onTap,
+      child: AnimatedScale(
+        scale: recentlyMatched.contains(text) ? 1.15 : 1.0,
         duration: const Duration(milliseconds: 250),
-        margin: const EdgeInsets.symmetric(vertical: 6),
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: matched ? Color(0xFF0055A4) : flagRed, // if word match change color red to blue
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected ? flagBlue : Colors.transparent,
-            width: 4,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            color: matched
+                ? flagBlue
+                : (eliminatedEnglish.contains(text) ||
+                      eliminatedFrench.contains(text))
+                ? Colors.black45
+                : flagRed, // if word match change color red to blue
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? flagBlue : Colors.transparent,
+              width: 4,
             ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 6,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Center(
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),
@@ -261,9 +322,7 @@ class _WordMatchGameState extends State<WordMatchGame> {
     double progress = score / words.length;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Word Match"),
-      ),
+      appBar: AppBar(title: const Text("Word Match")),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -278,14 +337,14 @@ class _WordMatchGameState extends State<WordMatchGame> {
             const SizedBox(height: 10),
 
             if (!gameFinished)
-            Text(
-              "🎨 Colours Challenge",
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: flagBlue,
+              Text(
+                "🎨 Colours Challenge",
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: flagBlue,
+                ),
               ),
-            ),
 
             if (!gameFinished)
               Text(
@@ -298,78 +357,72 @@ class _WordMatchGameState extends State<WordMatchGame> {
 
             Text(
               "🎯 Total: $totalScore/${allWords.length}   ⭐ XP: $xp",
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
             if (!gameFinished)
-            Text(
-              "🎯 Round $currentRound",
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+              Text(
+                "🎯 Round $currentRound",
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
 
             const SizedBox(height: 20),
 
             const Text(
               "Match English with French",
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 20),
             if (!gameFinished)
-            Expanded(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ListView(
-                      children: englishWords.map((word) {
-                        return buildButton(
-                          word,
-                          selectedEnglish == word,
-                          matchedEnglish.contains(word),
-                              () {
-                            setState(() {
-                              selectedEnglish = word;
-                            });
+              Expanded(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        children: englishWords.map((word) {
+                          return buildButton(
+                            word,
+                            selectedEnglish == word,
+                            matchedEnglish.contains(word),
+                            () {
+                              setState(() {
+                                selectedEnglish = word;
+                              });
 
-                            checkMatch();
-                          },
-                        );
-                      }).toList(),
+                              checkMatch();
+                            },
+                          );
+                        }).toList(),
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(width: 12),
+                    const SizedBox(width: 12),
 
-                  Expanded(
-                    child: ListView(
-                      children: frenchWords.map((word) {
-                        return buildButton(
-                          word,
-                          selectedFrench == word,
-                          matchedFrench.contains(word),
-                              () {
-                            setState(() {
-                              selectedFrench = word;
-                            });
+                    Expanded(
+                      child: ListView(
+                        children: frenchWords.map((word) {
+                          return buildButton(
+                            word,
+                            selectedFrench == word,
+                            matchedFrench.contains(word),
+                            () {
+                              setState(() {
+                                selectedFrench = word;
+                              });
 
-                            checkMatch();
-                          },
-                        );
-                      }).toList(),
+                              checkMatch();
+                            },
+                          );
+                        }).toList(),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
             if (roundFinished) ...[
               const SizedBox(height: 12),
