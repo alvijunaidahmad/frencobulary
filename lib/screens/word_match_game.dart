@@ -189,14 +189,22 @@ class _WordMatchGameState extends State<WordMatchGame> {
                 "🏆 Congratulations!\n${getStars()}",
                 textAlign: TextAlign.center,
               ),
+
               content: Text(
                 "🎨 Colours Challenge Complete!\n\n"
-                "📊 Final Score: $totalScore/${allWords.length}\n"
-                "⭐ Total XP: $xp\n"
-                "✅ Correct Matches: $correctMatches\n"
-                "❎ Wrong Matches: $wrongMatches\n"
-                "🎯 Accuracy: ${accuracy.toStringAsFixed(0)}%",
+                    "${getStars()}\n\n"
+                    "📊 Final Score: $totalScore/${allWords.length}\n\n"
+                    "⭐ XP Earned: $xp\n\n"
+                    "✅ Correct Matches: $correctMatches\n"
+                    "❌ Wrong Matches: $wrongMatches\n\n"
+                    "🎯 Accuracy: ${accuracy.toStringAsFixed(0)}%\n\n"
+                    "${accuracy >= 90
+                    ? "🔥 Amazing Performance!"
+                    : accuracy >= 70
+                    ? "👏 Great Job!"
+                    : "💪 Keep Practicing!"}",
               ),
+
               actions: [
                 TextButton(
                   onPressed: () {
