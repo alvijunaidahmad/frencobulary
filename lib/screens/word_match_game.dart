@@ -168,6 +168,14 @@ class _WordMatchGameState extends State<WordMatchGame> {
     return (correctMatches / totalAttempts) * 100;
   }
 
+  String getStars() {
+    if (accuracy >= 90) return "⭐⭐⭐⭐⭐";
+    if (accuracy >= 80) return "⭐⭐⭐⭐";
+    if (accuracy >= 70) return "⭐⭐⭐";
+    if (accuracy >= 60) return "⭐⭐";
+    return "⭐";
+  }
+
   void checkRoundCompletion() {
     if (score + roundWrongMatches == words.length) {
       Future.delayed(const Duration(milliseconds: 800), () {
@@ -177,7 +185,10 @@ class _WordMatchGameState extends State<WordMatchGame> {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: const Text("🏆 Congratulations!"),
+              title: Text(
+                "🏆 Congratulations!\n${getStars()}",
+                textAlign: TextAlign.center,
+              ),
               content: Text(
                 "🎨 Colours Challenge Complete!\n\n"
                 "📊 Final Score: $totalScore/${allWords.length}\n"
