@@ -350,10 +350,17 @@ class _WordMatchGameState extends State<WordMatchGame> {
           child: Center(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
+                decoration:
+                (eliminatedEnglish.contains(text) ||
+                    eliminatedFrench.contains(text))
+                    ? TextDecoration.lineThrough
+                    : TextDecoration.none,
+                decorationColor: Color(0xFFEF4135),
+                decorationThickness: 2,
               ),
             ),
           ),
