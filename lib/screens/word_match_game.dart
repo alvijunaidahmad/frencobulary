@@ -204,21 +204,28 @@ class _WordMatchGameState extends State<WordMatchGame> {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              title: const Text("🎉 Round Complete"),
+              title: Text("🎉 Round $currentRound Complete"),
               content: Text(
-                "Round $currentRound\ncompleted successfully!",
-                textAlign: TextAlign.center,
+                  "✅ Correct: $score\n"
+                      "❌ Wrong: $roundWrongMatches\n\n"
+                      "⭐ Total XP: $xp\n"
+                      "🎯 Accuracy: ${accuracy.toStringAsFixed(0)}%\n\n"
+                      "Continue to next round?"
               ),
               actions: [
                 TextButton(
                   onPressed: () {
                     Navigator.pop(context);
-
-                    setState(() {
-                      roundFinished = true;
-                    });
+                    showFinalSummary();
                   },
-                  child: const Text("OK"),
+                  child: const Text("Quit"),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    nextRound();
+                  },
+                  child: const Text("Continue"),
                 ),
               ],
             ),
@@ -226,6 +233,44 @@ class _WordMatchGameState extends State<WordMatchGame> {
         }
       });
     }
+  }
+
+  void showFinalSummary() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("🏆 Session Summary"),
+        content: Text(
+          "Rounds Played: $currentRound\n\n"
+              "⭐ XP: $xp\n"
+              "✅ Correct: $correctMatches\n"
+              "❌ Wrong: $wrongMatches\n"
+              "🎯 Accuracy: ${accuracy.toStringAsFixed(0)}%",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pop(context);
+            },
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void nextRound() {
+    setState(() {
+      currentStartIndex += wordsPerRound;
+
+      if (currentStartIndex >= allWords.length) {
+        gameFinished = true;
+      } else {
+        currentRound++;
+        loadRound();
+      }
+    });
   }
 
   void restartGame() {
@@ -423,36 +468,6 @@ class _WordMatchGameState extends State<WordMatchGame> {
                   ],
                 ),
               ),
-
-            if (roundFinished) ...[
-              const SizedBox(height: 12),
-
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: flagBlue,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 50),
-                ),
-                onPressed: () {
-                  setState(() {
-                    currentStartIndex += wordsPerRound;
-
-                    if (currentStartIndex >= allWords.length) {
-                      roundFinished = false;
-                      gameFinished = true;
-                    } else {
-                      currentRound++;
-                      roundFinished = false;
-                      loadRound();
-                    }
-                  });
-                },
-
-                child: Text("Round $currentRound Complete - Next Round"),
-              ),
-
-              const SizedBox(height: 10),
-            ],
 
             if (gameFinished) ...[
               const SizedBox(height: 12),
